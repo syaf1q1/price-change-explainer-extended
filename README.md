@@ -16,7 +16,8 @@ go to [Price change explainer](https://github.com/syaf1q1/price-change-explainer
 ## Demo video
 
 <!-- DEMO VIDEO: drag the .mp4 (under 10 MB, up to 3 minutes) into this README on GitHub; the link it creates goes here. -->
-*The demo video will be added here.*
+*The demo video*[demo_scenario2.webm](https://github.com/user-attachments/assets/b2e10d60-cb8a-4b4e-9690-7fe4ab761ca0)
+
 
 ## The problem
 
