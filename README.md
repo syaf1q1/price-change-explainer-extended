@@ -43,7 +43,7 @@ with the cost worked out by the program (never the AI) and every reason traceabl
 
 ## Use it (Windows, no programming)
 
-1. **Download** `PriceChangeExplainerExtended-Setup-1.0.0.exe` from the
+1. **Download** `PriceChangeExplainerExtended-Setup-<version>.exe` (the latest) from the
    [Releases page](https://github.com/syaf1q1/price-change-explainer-extended/releases).
 2. **Run it.** The installer is not code-signed, so Windows may show "Windows protected your PC": click
    **More info**, then **Run anyway**. Click Next, then Finish. No Node.js, Docker or database is needed.
@@ -176,7 +176,10 @@ Without Docker: `npm ci`, `npm run build`, `npm start`. Health: `GET /api/health
   of the change comes from each.
 - **The SAP export lags.** Approved prices only reach SAP's cost after the item manager enters them and SAP is
   re-exported; the page shows both SAP's cost and the re-costed total.
-- **Not tested on a clean machine yet:** the installer is built by CI; a test on a PC without Node.js is still to do.
+- **Installer tested on the developer PC, not on a fresh one:** the v1.0.2 installer was installed and run with Node.js
+  and Python hidden from it and an empty settings folder (first-run pop-up, wrong key rejected, sample data, supplier
+  submits, item manager approves, procurement gets the AI answer, restart keeps the data, uninstall asks about the
+  data). A test on a brand-new Windows PC or virtual machine is still to do.
 
 ## What is built and what is only designed
 
@@ -220,7 +223,7 @@ the steps by hand for one product while building Scenario 1.
 ## Improvement plan
 
 **My system: weak points and next steps.**
-1. *A clean-machine test of the installer* and code signing, so Windows does not warn users.
+1. *A test on a brand-new Windows PC or virtual machine* and code signing, so Windows does not warn users.
 2. *SAP upload*: replace the CSV with a BAPI/IDoc interface once IT allows a technical user; until then the CSV and a
    weekly check that SAP and the approved prices agree (the import already flags differences).
 3. *Labour and overhead*: only material cost is compared today.
