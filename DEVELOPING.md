@@ -79,6 +79,9 @@ Other checks: `npm run lint`, `npm run typecheck`, `npm audit --omit=dev --audit
 Evaluation and measurements (these call the AI and cost a few cents): `npm run eval` (needs the full course data in
 `../Capstone1_student`), `npm run capacity` (against a running production build).
 
+Demo video (README): `npm run build`, then `node docs/record-demo.mjs ../demo_scenario2.webm`. It drives the real app on a fresh
+data folder with captions on screen, makes one AI call, and writes a small WebM (VP9) that plays in a GitHub README.
+
 ## Build the Windows installer
 
 The release workflow does it: push a tag and the installer is attached to the GitHub Release.
