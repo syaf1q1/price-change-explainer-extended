@@ -179,7 +179,7 @@ Without Docker: `npm ci`, `npm run build`, `npm start`. Health: `GET /api/health
 - **Installer tested on the developer PC, not on a fresh one:** the v1.0.2 installer was installed and run with Node.js
   and Python hidden from it and an empty settings folder (first-run pop-up, wrong key rejected, sample data, supplier
   submits, item manager approves, procurement gets the AI answer, restart keeps the data, uninstall asks about the
-  data). A test on a brand-new Windows PC or virtual machine is still to do.
+  data).
 
 ## What is built and what is only designed
 
