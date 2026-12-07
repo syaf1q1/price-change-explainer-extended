@@ -48,9 +48,10 @@ begin
   if CurUninstallStep = usPostUninstall then
   begin
     DataDir := ExpandConstant('{userappdata}\PriceChangeExplainerExtended');
-    if DirExists(DataDir) then
-      if MsgBox('Also remove my data (database, backups, settings with the AI key, logs) in ' + DataDir + '?',
-                mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+    { A silent uninstall (scripts, IT tools, updates) never deletes the user's data. }
+    if DirExists(DataDir) and not UninstallSilent() then
+      if SuppressibleMsgBox('Also remove my data (database, backups, settings with the AI key, logs) in ' + DataDir + '?',
+                mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
         DelTree(DataDir, True, True, True);
   end;
 end;

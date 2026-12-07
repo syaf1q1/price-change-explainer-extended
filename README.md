@@ -92,7 +92,8 @@ ever shows it masked.
 
 ### Uninstall
 
-Settings, Apps, *Price Change Explainer Extended*, Uninstall. It asks "Also remove my data?"; the default is **No**.
+Settings, Apps, *Price Change Explainer Extended*, Uninstall. It asks "Also remove my data?"; the default is **No**. A silent
+uninstall (`unins000.exe /SILENT`, for example by IT tools) never deletes your data.
 
 ### Troubleshooting
 
