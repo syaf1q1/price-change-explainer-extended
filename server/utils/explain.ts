@@ -206,6 +206,7 @@ function themeRows(rep: ProductReport, groups: { theme: string, reasonIds: strin
     source: g.reasonIds.some(id => id.startsWith('S')) ? (g.reasonIds.some(id => id.startsWith('R')) ? 'price lists and approved submissions' : 'approved submissions') : 'price lists',
   }))
   let fx = D(0), mix = D(0), qty = D(0), other = D(0), unexplained = D(0)
+  const otherIds: string[] = []
   const cited = new Set(groups.flatMap(g => g.reasonIds))
   for (const it of rep.items) {
     for (const d of [...it.driversYear, ...it.driversSubmissions]) {
@@ -215,7 +216,7 @@ function themeRows(rep: ProductReport, groups: { theme: string, reasonIds: strin
         if (!evs.length) unexplained = unexplained.plus(d.priceEffect ?? 0)
         for (const r of evs) {
           if (cited.has(r.id)) continue
-          if (usable(r)) other = other.plus(r.contribution)
+          if (usable(r)) { other = other.plus(r.contribution); if (!otherIds.includes(r.id)) otherIds.push(r.id) }
           else unexplained = unexplained.plus(r.contribution)
         }
         // part of the price effect not allocated to any step (e.g. steps that cancel out)
@@ -227,8 +228,9 @@ function themeRows(rep: ProductReport, groups: { theme: string, reasonIds: strin
       else if (d.kind === 'unexplained') unexplained = unexplained.plus(d.contribution)
     }
   }
-  const add = (theme: string, v: Decimal, source: string, summary: string) => { if (v.abs().gte('0.00005')) rows.push({ theme, summary, reasonIds: [], contribution: r4(v), source }) }
-  add('Usable reasons not grouped by the AI', other, 'price lists and submissions', '')
+  const add = (theme: string, v: Decimal, source: string, summary: string, ids: string[] = []) => { if (v.abs().gte('0.00005')) rows.push({ theme, summary, reasonIds: ids, contribution: r4(v), source }) }
+  const otherSource = otherIds.some(id => id.startsWith('S')) ? (otherIds.some(id => id.startsWith('R')) ? 'price lists and approved submissions' : 'approved submissions') : 'price lists'
+  add('Other recorded reasons', other, otherSource, 'Usable reasons the AI did not place under a theme; each is linked below', otherIds.sort((a, b) => a.localeCompare(b, 'en', { numeric: true })))
   add('Exchange rates', fx, 'SAP exchange rates (SE16_TCURR) and last year\'s FX sheet', 'Change in the MYR rate of foreign-currency suppliers')
   add('Change in the list of suppliers', mix, 'SAP price conditions', 'The average now covers a different set of suppliers')
   add('Quantity or BOM change', qty, 'SAP BOM vs last year\'s sheet', '')
