@@ -1,0 +1,153 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:#fff;color:#1b1f24}
+svg text{font-family:Segoe UI,system-ui,sans-serif}
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3b4a5e"/></marker>
+    <style>
+      .box{fill:#fff;stroke:#3b4a5e;stroke-width:1.5;rx:10}
+      .legacy{fill:#f3f4f6;stroke:#8a94a3;stroke-dasharray:6 4}
+      .new{fill:#e8f0fb;stroke:#0b5cad}
+      .ai{fill:#fff4e0;stroke:#8a4b00}
+      .sec{fill:#e6f4ea;stroke:#146c2e}
+      .t{font-size:16px;font-weight:700}
+      .s{font-size:13px;fill:#374151}
+      .f{font-size:12px;fill:#0b5cad;font-family:Consolas,monospace}
+      .l{stroke:#3b4a5e;stroke-width:1.6;fill:none;marker-end:url(#a)}
+      .ld{stroke:#8a94a3;stroke-width:1.6;fill:none;stroke-dasharray:6 4;marker-end:url(#a)}
+      .lab{font-size:12px;fill:#374151}
+    </style>
+  </defs>
+  <text x="30" y="40" font-size="24" font-weight="700">Price change explainer extended: architecture and data flow</text>
+  <text x="30" y="64" class="s">One Nuxt 4 code base. Same server in both layouts: Docker (server) or the Windows installer (one PC, 127.0.0.1). Legacy SAP is never written to.</text>
+
+  <!-- Legacy -->
+  <rect x="30" y="95" width="300" height="300" rx="10" class="box legacy"/>
+  <text x="50" y="125" class="t">Legacy system (read only)</text>
+  <text x="50" y="150" class="s">SAP exports (SE16 / CS03 / ME13):</text>
+  <text x="60" y="170" class="f">SE16_MARA.txt  SE16_LFA1.txt</text>
+  <text x="60" y="188" class="f">SE16_TCURR.txt</text>
+  <text x="60" y="206" class="f">SAP_EXPORT_BOM.csv</text>
+  <text x="60" y="224" class="f">SAP_EXPORT_COSTED_BOM.csv</text>
+  <text x="60" y="242" class="f">SAP_EXPORT_PRICE_CONDITIONS.csv</text>
+  <text x="50" y="272" class="s">Company files:</text>
+  <text x="60" y="292" class="f">price_lists/*.xlsx (4 layouts)</text>
+  <text x="60" y="310" class="f">Old Product Bom/*.xlsx</text>
+  <text x="50" y="345" class="s">No database connection, no writes.</text>
+  <text x="50" y="365" class="s">Item manager keys approved prices into</text>
+  <text x="50" y="383" class="s">SAP (ME11/ME12) from the export file.</text>
+
+  <!-- Browser -->
+  <rect x="30" y="440" width="300" height="250" rx="10" class="box new"/>
+  <text x="50" y="470" class="t">Browser (Vue pages, app/)</text>
+  <text x="50" y="495" class="s">Supplier: submit price + reason, history</text>
+  <text x="60" y="513" class="f">pages/supplier/index.vue</text>
+  <text x="50" y="538" class="s">Item manager: approve / reject, SAP export</text>
+  <text x="60" y="556" class="f">pages/manager/*.vue</text>
+  <text x="50" y="581" class="s">Procurement: re-costed product + AI answer</text>
+  <text x="60" y="599" class="f">pages/products/*.vue</text>
+  <text x="50" y="624" class="s">Admin: accounts, import, backups, audit</text>
+  <text x="60" y="642" class="f">pages/admin, audit.vue, setup.vue</text>
+  <text x="50" y="672" class="s">No key, no SQL, no AI call here.</text>
+
+  <!-- Server -->
+  <rect x="420" y="95" width="560" height="595" rx="10" class="box new"/>
+  <text x="440" y="125" class="t">Nuxt server (Nitro, server/) — Node.js 24</text>
+  <rect x="440" y="140" width="520" height="92" rx="8" class="box sec"/>
+  <text x="455" y="162" class="s" font-weight="700">1. Every request: middleware/00.request.ts, 01.session.ts</text>
+  <text x="455" y="182" class="s">request ID + JSON log · security headers + CSP (plugins/csp.ts) · size limit</text>
+  <text x="455" y="200" class="s">same-site check + X-Requested-With · rate limit · session cookie (httpOnly,</text>
+  <text x="455" y="218" class="s">SameSite=Strict) → requireUser(role) in every route (utils/auth.ts)</text>
+
+  <rect x="440" y="245" width="250" height="160" rx="8" class="box"/>
+  <text x="455" y="268" class="s" font-weight="700">2. Legacy import (PR-9)</text>
+  <text x="455" y="288" class="f">legacy/sap.ts pricelists.ts</text>
+  <text x="455" y="306" class="f">legacy/oldbom.ts suppliers.ts</text>
+  <text x="455" y="324" class="f">legacy/import.ts</text>
+  <text x="455" y="346" class="s">re-runnable, one transaction;</text>
+  <text x="455" y="364" class="s">unknown supplier/item → issue,</text>
+  <text x="455" y="382" class="s">not dropped</text>
+
+  <rect x="710" y="245" width="250" height="160" rx="8" class="box"/>
+  <text x="725" y="268" class="s" font-weight="700">3. Workflow (PR-8)</text>
+  <text x="725" y="288" class="f">utils/workflow.ts schemas.ts</text>
+  <text x="725" y="306" class="f">utils/reasons.ts</text>
+  <text x="725" y="328" class="s">zod validation · idempotency ·</text>
+  <text x="725" y="346" class="s">flag &gt;30% / currency / unit ·</text>
+  <text x="725" y="364" class="s">reason check · approve/reject ·</text>
+  <text x="725" y="382" class="s">SAP export CSV · notifications</text>
+
+  <rect x="440" y="420" width="250" height="140" rx="8" class="box"/>
+  <text x="455" y="443" class="s" font-weight="700">4. Re-costing (SAP rule)</text>
+  <text x="455" y="463" class="f">utils/costing.ts compare.ts</text>
+  <text x="455" y="485" class="s">avg of valid supplier prices ×</text>
+  <text x="455" y="503" class="s">MYR rate; reproduces SAP exactly;</text>
+  <text x="455" y="521" class="s">year vs SAP vs approved prices,</text>
+  <text x="455" y="539" class="s">every ringgit → a driver + reason</text>
+
+  <rect x="710" y="420" width="250" height="140" rx="8" class="box ai"/>
+  <text x="725" y="443" class="s" font-weight="700">5. AI answer (PR-12)</text>
+  <text x="725" y="463" class="f">utils/explain.ts llm.ts</text>
+  <text x="725" y="481" class="f">prompts/explain-v1.md</text>
+  <text x="725" y="503" class="s">sends numbers + reason ids/text only;</text>
+  <text x="725" y="521" class="s">checks ids, numbers, quotes; 25 s,</text>
+  <text x="725" y="539" class="s">rate limit, daily cap → fallback</text>
+
+  <rect x="440" y="575" width="520" height="100" rx="8" class="box sec"/>
+  <text x="455" y="598" class="s" font-weight="700">6. Audit + backup (PR-4, PR-5)</text>
+  <text x="455" y="618" class="f">utils/audit.ts  utils/backup.ts  scripts/backup.mjs restore.mjs</text>
+  <text x="455" y="640" class="s">append-only table (DB triggers) with a hash chain; who/what/when/old/new/why</text>
+  <text x="455" y="658" class="s">VACUUM INTO backups; restore tested (tests/api/backup.test.ts)</text>
+
+  <!-- DB -->
+  <rect x="1060" y="95" width="310" height="300" rx="10" class="box new"/>
+  <text x="1080" y="125" class="t">SQLite (node:sqlite, WAL)</text>
+  <text x="1080" y="148" class="f">server/database/migrations.ts</text>
+  <text x="1080" y="175" class="s">Legacy copy: materials, vendors,</text>
+  <text x="1080" y="193" class="s">fx_rates, costed_lines, price_conditions,</text>
+  <text x="1080" y="211" class="s">price_list_entries, old_boms, issues</text>
+  <text x="1080" y="238" class="s">Own data: users, sessions,</text>
+  <text x="1080" y="256" class="s">submissions (prices as exact decimal</text>
+  <text x="1080" y="274" class="s">text + currency), audit_log, outbox,</text>
+  <text x="1080" y="292" class="s">ai_calls, import_runs</text>
+  <text x="1080" y="322" class="s">Docker: volume /data</text>
+  <text x="1080" y="340" class="s">Installed: %APPDATA%\</text>
+  <text x="1080" y="358" class="s">PriceChangeExplainerExtended\app.db</text>
+  <text x="1080" y="378" class="s">+ backups\, logs\run_log.jsonl</text>
+
+  <rect x="1060" y="420" width="310" height="140" rx="10" class="box ai"/>
+  <text x="1080" y="450" class="t">OpenAI API</text>
+  <text x="1080" y="475" class="s">default gpt-5.6-luna (reasoning low)</text>
+  <text x="1080" y="495" class="s">key: env LLM_API_KEY (Docker) or</text>
+  <text x="1080" y="513" class="s">settings.json in %APPDATA% (installed)</text>
+  <text x="1080" y="531" class="s">never sent to the browser</text>
+
+  <rect x="1060" y="575" width="310" height="115" rx="10" class="box"/>
+  <text x="1080" y="603" class="t">Two layouts</text>
+  <text x="1080" y="626" class="s">Server: docker compose up (PR-1),</text>
+  <text x="1080" y="644" class="s">HTTPS proxy in front, SETUP_TOKEN</text>
+  <text x="1080" y="662" class="s">Installed: node.exe + launcher.mjs,</text>
+  <text x="1080" y="680" class="s">127.0.0.1 only, first-run pop-up</text>
+
+  <!-- arrows -->
+  <path class="ld" d="M330 245 L438 300"/>
+  <text x="338" y="262" class="lab">read files</text>
+  <path class="l" d="M330 520 L438 186"/>
+  <text x="345" y="420" class="lab">HTTPS / JSON</text>
+  <text x="345" y="436" class="lab">(cookie session)</text>
+  <path class="l" d="M960 260 L1058 220"/>
+  <path class="l" d="M960 490 L1058 490"/>
+  <text x="970" y="480" class="lab">only fields needed</text>
+  <path class="ld" d="M710 395 C 600 420, 400 420, 332 380"/>
+  <text x="420" y="740" class="lab"></text>
+
+  <!-- submission path -->
+  <rect x="30" y="725" width="1340" height="150" rx="10" fill="#fafafa" stroke="#d5dae1"/>
+  <text x="50" y="752" class="t">Path of one submission</text>
+  <text x="50" y="778" class="s">① Supplier form (pages/supplier) → POST /api/supplier/submissions → middleware (session, CSRF, size) → zod (utils/schemas.ts) → only items this vendor supplies (utils/workflow.ts)</text>
+  <text x="50" y="800" class="s">② Previous price, % change in MYR, flags, reason check (utils/reasons.ts) → INSERT submissions (pending) + audit + message to item managers</text>
+  <text x="50" y="822" class="s">③ Item manager → POST /api/manager/submissions/:id/decision → approved/rejected + audit (price.change old→new) + message to supplier → POST /api/manager/sap-export → CSV for SAP</text>
+  <text x="50" y="844" class="s">④ Procurement → GET /api/products/:id?asOf= → re-cost with approved prices effective by that date (utils/costing.ts, compare.ts) → POST /api/products/:id/explain</text>
+  <text x="50" y="866" class="s">⑤ explain.ts sends numbers + reason ids/text to the AI, checks every id/number/quote against the data, logs the call (logs/run_log.jsonl) → answer with S#/R# sources</text>
+</svg></body></html>

@@ -1,0 +1,66 @@
+name: release
+# When a tag like v1.0.0 is pushed: build the Windows installer (bundled Node.js runtime + built app)
+# and attach it to the GitHub Release of that tag.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+env:
+  NODE_MAJOR: "24"
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx vitest run
+      - run: node installer/stage.mjs
+      - name: Add the Node.js runtime (official build, checksum verified)
+        shell: pwsh
+        run: |
+          # newest release of the Node.js major line the app is tested with
+          $v = ((Invoke-RestMethod https://nodejs.org/dist/index.json) | Where-Object { $_.version -like "v$($env:NODE_MAJOR).*" } | Select-Object -First 1).version.TrimStart("v")
+          Write-Host "Node.js runtime $v"
+          $zip = "node-v$v-win-x64.zip"
+          Invoke-WebRequest "https://nodejs.org/dist/v$v/$zip" -OutFile $zip
+          Invoke-WebRequest "https://nodejs.org/dist/v$v/SHASUMS256.txt" -OutFile SHASUMS256.txt
+          $expected = (Select-String -Path SHASUMS256.txt -Pattern " $zip$").Line.Split(" ")[0]
+          $actual = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          if ($expected -ne $actual) { throw "Checksum mismatch for $zip" }
+          Expand-Archive $zip -DestinationPath nodezip
+          New-Item -ItemType Directory installer\build\node | Out-Null
+          Copy-Item "nodezip\node-v$v-win-x64\node.exe" installer\build\node\
+          Copy-Item "nodezip\node-v$v-win-x64\LICENSE" installer\build\node\NODE-LICENSE.txt
+      - name: Check nothing secret is inside
+        shell: pwsh
+        run: |
+          if (Get-ChildItem installer\build -Recurse -Force -Include .env,settings.json,*.db) { throw "secret or data file found in build" }
+          $hit = Get-ChildItem installer\build -Recurse -File -Exclude *.exe | Select-String -Pattern 'sk-[A-Za-z0-9_-]{20,}' -List
+          if ($hit) { $hit; throw "possible key in build" }
+      - name: Smoke test the installed layout
+        shell: pwsh
+        run: |
+          $env:APPDATA = "$env:RUNNER_TEMP\appdata"; $env:PCX_NO_BROWSER = "1"
+          $p = Start-Process installer\build\node\node.exe -ArgumentList "installer\build\launcher.mjs" -PassThru -WindowStyle Hidden
+          $ok = $false
+          for ($i = 0; $i -lt 30; $i++) { Start-Sleep 2; try { if ((Invoke-RestMethod http://127.0.0.1:3456/api/health).status -eq 'ok') { $ok = $true; break } } catch {} }
+          Stop-Process $p -Force
+          if (-not $ok) { throw "launcher did not start" }
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$v" installer\setup.iss
+      - name: Attach to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer/Output/PriceChangeExplainerExtended-Setup-*.exe

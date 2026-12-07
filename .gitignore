@@ -1,0 +1,32 @@
+# dependencies and build output
+node_modules/
+.nuxt/
+.output/
+.data/
+dist/
+coverage/
+playwright-report/
+test-results/
+installer/build/
+installer/Output/
+# secrets and local settings: never commit
+.env
+.env.*
+!.env.example
+settings.json
+*.db
+*.db-wal
+*.db-shm
+# run logs of local trials (the evaluation's logs/ folder is committed on purpose)
+/run-logs/
+.DS_Store
+Thumbs.db
+# required by the course (SUBMISSION.md section 2); company folders only at the top level, sample_data/ is committed
+.venv/
+__pycache__/
+.pytest_cache/
+build/
+*.exe
+*.sqlite
+/exports/
+/company_files/

@@ -1,0 +1,16 @@
+node_modules
+.nuxt
+.output
+.data
+.env
+.env.*
+!.env.example
+.git
+.github
+installer
+playwright-report
+test-results
+logs
+*.db
+*.db-wal
+*.db-shm

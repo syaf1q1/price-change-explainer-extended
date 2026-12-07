@@ -1,0 +1,55 @@
+{
+  "name": "price-change-explainer-extended",
+  "version": "1.0.0",
+  "description": "Supplier price submission system with approval workflow, re-costing and AI explanations (Capstone 1, Scenario 2)",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "start": "node .output/server/index.mjs",
+    "lint": "eslint .",
+    "typecheck": "nuxt typecheck",
+    "test": "nuxt build && vitest run && playwright test",
+    "test:unit": "vitest run tests/unit",
+    "test:e2e": "playwright test",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs",
+    "capacity": "node scripts/capacity.mjs",
+    "eval": "node eval/run-eval.mjs",
+    "postinstall": "nuxt prepare",
+    "test:api": "vitest run tests/api",
+    "stage-installer": "node installer/stage.mjs"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "decimal.js": "^10.6.0",
+    "exceljs": "^4.4.0",
+    "hash-wasm": "^4.13.0",
+    "nuxt": "^4.7.1",
+    "openai": "^7.71.0",
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nuxt/eslint": "^1.17.0",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
+    "autocannon": "^9.0.0",
+    "eslint": "^10.16.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "overrides": {
+    "tar": "^8.1.4",
+    "uuid": "^11.1.1"
+  }
+}

@@ -1,0 +1,23 @@
+# docker compose up -d   →  http://localhost:3000  (put it behind HTTPS before real use; see docs/runbook.md)
+services:
+  app:
+    build: .
+    image: price-change-explainer-extended:1.0.0
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file: .env
+    environment:
+      APP_MODE: server
+      DATA_DIR: /data
+      # the legacy folders are mounted read only (below); point the app at them
+      LEGACY_EXPORTS_DIR: ${LEGACY_EXPORTS_DIR_IN_CONTAINER:-/legacy/exports}
+      LEGACY_COMPANY_DIR: ${LEGACY_COMPANY_DIR_IN_CONTAINER:-/legacy/company_files}
+    volumes:
+      - app-data:/data
+      # read-only: the system never changes the legacy files
+      - ${LEGACY_EXPORTS_HOST_DIR:-./sample_data/exports}:/legacy/exports:ro
+      - ${LEGACY_COMPANY_HOST_DIR:-./sample_data/company_files}:/legacy/company_files:ro
+    stop_grace_period: 20s
+volumes:
+  app-data:
