@@ -5,7 +5,7 @@ the item manager approves or rejects them, approved prices are exported for entr
 product re-costed with an AI answer that explains which items changed and why, every reason traced to its
 submission (supplier and date) or price-list row.
 
-Author: Syafiq · Capstone 1, Scenario 2 · Licence: [MIT](LICENSE)
+Author: Mohamad Syafiq Syazwan Bin Mohamad Salim · Capstone 1, Scenario 2 · Licence: [MIT](LICENSE)
 
 ## Which scenario fits you?
 
