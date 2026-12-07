@@ -50,7 +50,7 @@ const codeLabel = (c: string) => data.value?.reasonCodes.find(r => r.code === c)
 
 <template>
   <div>
-    <h1>My prices<span v-if="data" class="muted" style="font-weight:400"> · {{ data.vendorName }}</span></h1>
+    <PageHeader title="My prices" icon="edit" :subtitle="data ? `${data.vendorName}: submit a new price with its reason and follow its approval.` : 'Submit a new price with its reason and follow its approval.'" />
     <p v-if="loadError" class="msg bad" role="alert">{{ loadError }}</p>
     <template v-if="data">
       <section class="card" aria-labelledby="new-h">

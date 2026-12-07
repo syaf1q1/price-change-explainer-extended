@@ -74,8 +74,7 @@ async function complete() {
 
 <template>
   <div v-if="st" style="max-width:760px;margin:0 auto">
-    <h1>First-time setup</h1>
-    <p class="muted">This page appears once. It sets up the system and creates the first administrator account.</p>
+    <PageHeader title="First-time setup" crumb="Setup" icon="sliders" subtitle="This page appears once. It sets up the system and creates the first administrator account." />
     <form novalidate @submit.prevent="complete">
       <section v-if="st.tokenRequired" class="card">
         <h2 style="margin-top:0">Setup token</h2>

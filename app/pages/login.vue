@@ -19,7 +19,7 @@ async function submit() {
 
 <template>
   <div class="narrow card">
-    <h1>Sign in</h1>
+    <div class="login-head"><div class="tile"><AppIcon name="logo" :size="34" /></div><h1>Sign in</h1></div>
     <form novalidate @submit.prevent="submit">
       <div class="field">
         <label for="email">E-mail</label>

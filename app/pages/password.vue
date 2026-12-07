@@ -23,7 +23,7 @@ async function submit() {
 
 <template>
   <div class="narrow card">
-    <h1>Change password</h1>
+    <div class="login-head"><div class="tile"><AppIcon name="lock" :size="32" /></div><h1>Change password</h1></div>
     <p v-if="me.user?.mustChangePassword" class="msg info">Choose your own password before you continue.</p>
     <form novalidate @submit.prevent="submit">
       <div class="field">

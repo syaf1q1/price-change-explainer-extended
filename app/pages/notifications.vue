@@ -10,8 +10,7 @@ onMounted(async () => {
 
 <template>
   <div>
-    <h1>Messages</h1>
-    <p class="small muted">E-mail is simulated in this version: messages that would be e-mailed appear here.</p>
+    <PageHeader title="Messages" icon="message" subtitle="E-mail is simulated in this version: messages that would be e-mailed appear here." />
     <p v-if="!msgs.length" class="muted">No messages.</p>
     <article v-for="m in msgs" :key="m.id" class="card">
       <h2 style="margin:0;font-size:1.05rem">{{ m.subject }} <span v-if="!m.read_at" class="badge warn">new</span></h2>

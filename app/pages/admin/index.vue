@@ -86,7 +86,7 @@ const locked = (u: User) => !!u.locked_until && u.locked_until > new Date().toIS
 
 <template>
   <div>
-    <h1>Administration</h1>
+    <PageHeader title="Administration" icon="shield" subtitle="Accounts, legacy data import, backups, AI usage and settings." />
     <p v-if="msg" :class="['msg', msg.kind]" role="status">{{ msg.text }}</p>
     <template v-if="sys">
       <div class="grid">

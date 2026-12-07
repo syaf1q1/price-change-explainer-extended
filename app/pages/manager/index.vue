@@ -61,7 +61,7 @@ const qualityClass = (q?: string) => (q === 'ok' ? 'ok' : q === 'uncertain' ? 'w
 
 <template>
   <div>
-    <h1>Price approvals</h1>
+    <PageHeader title="Price approvals" crumb="Approvals" icon="check" subtitle="Check each supplier's new price and reason, then approve or reject it." />
     <div class="row" style="justify-content:space-between;margin-bottom:.8rem">
       <div class="tabs" role="group" aria-label="Show submissions">
         <button v-for="s in STATUSES" :key="s" type="button" :aria-pressed="status === s" @click="status = s">

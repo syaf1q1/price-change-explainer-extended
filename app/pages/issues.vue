@@ -11,8 +11,7 @@ const shown = computed(() => (data.value?.issues ?? []).filter(i => !kind.value 
 
 <template>
   <div>
-    <h1>Data issues</h1>
-    <p class="small muted">Problems the import found in the legacy files. Nothing is dropped: unknown suppliers and items are kept and listed here.</p>
+    <PageHeader title="Data issues" icon="alert" subtitle="Problems the import found in the legacy files. Nothing is dropped: unknown suppliers and items are kept and listed here." />
     <template v-if="data">
       <p v-if="data.run" class="small">Import #{{ data.run.id }} · {{ when(data.run.finished_at) }}{{ data.run.sample ? ' · sample data' : '' }} · {{ data.issues.length }} issue(s)</p>
       <div class="field" style="max-width:260px">

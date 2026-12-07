@@ -19,6 +19,10 @@ const aiError = ref('')
 const asking = ref(false)
 const elapsed = ref(0)
 useHead({ title: () => `Product ${id}` })
+function picture(desc: string): string {
+  const d = desc.toUpperCase()
+  return d.includes('KETTLE') ? 'kettle' : d.includes('FAN') ? 'fan' : d.includes('TOASTER') ? 'toaster' : d.includes('COOKER') ? 'cooker' : 'box'
+}
 
 async function load() {
   error.value = ''; answer.value = null
@@ -55,13 +59,12 @@ function driverText(d: Driver): string {
 
 <template>
   <div>
-    <p class="small"><NuxtLink :to="{ path: '/products', query: { asOf } }">← All products</NuxtLink></p>
+    <PageHeader :title="rep ? `${rep.product} · ${rep.description}` : `Product ${id}`" :crumb="id" :icon="picture(rep?.description ?? '')" :trail="[{ to: { path: '/products', query: { asOf } }, label: 'Product costs' }]" subtitle="Last year, SAP today and re-costed with approved prices, with every reason traced to its source." />
     <p v-if="error" class="msg bad" role="alert">{{ error }}</p>
     <template v-if="rep">
-      <h1>{{ rep.product }} · {{ rep.description }}</h1>
-      <div class="card row">
-        <div class="field"><label for="asof">Cost as of</label><input id="asof" v-model="asOf" type="date" @change="load"></div>
-        <p class="small muted" style="flex:1">Last year's sheet {{ rep.dates.old ?? 'none' }} · SAP costing {{ rep.dates.sap }} · approved prices up to {{ rep.dates.asOf }}</p>
+      <div class="card row" style="align-items:center">
+        <div class="field" style="margin:0"><label for="asof"><AppIcon name="calendar" :size="18" style="margin-right:.4rem" />Cost as of</label><input id="asof" v-model="asOf" type="date" @change="load"></div>
+        <p class="note" style="flex:1"><AppIcon name="info" :size="20" />Last year's sheet {{ rep.dates.old ?? 'none' }} · SAP costing {{ rep.dates.sap }} · approved prices up to {{ rep.dates.asOf }}</p>
       </div>
       <div class="grid">
         <div class="card"><div class="small muted">Last year</div><div class="stat">{{ rep.hasOldBom ? fmt(rep.totals.old) : 'no old sheet' }}</div><div class="small muted">{{ rep.oldFile }}</div></div>
@@ -74,7 +77,7 @@ function driverText(d: Driver): string {
 
       <section class="card" aria-labelledby="ai-h" aria-live="polite">
         <div class="row" style="justify-content:space-between">
-          <h2 id="ai-h" style="margin:0">Explanation</h2>
+          <h2 id="ai-h" style="margin:0;display:flex;align-items:center;gap:.5rem"><AppIcon name="spark" :size="22" style="color:var(--brand)" />Explanation</h2>
           <div class="row">
             <button type="button" :disabled="asking" @click="ask(false)">{{ asking ? `Asking the AI… ${elapsed}s` : answer ? 'Ask again' : 'Explain this change' }}</button>
             <button v-if="answer?.cached" type="button" class="secondary" :disabled="asking" @click="ask(true)">Fresh answer</button>

@@ -13,8 +13,7 @@ const shown = computed(() => {
 
 <template>
   <div>
-    <h1>Latest approved prices</h1>
-    <p class="muted small">The newest approved submission for each supplier and item. Items without one use SAP's price.</p>
+    <PageHeader title="Latest approved prices" crumb="Latest prices" icon="tag" subtitle="The newest approved submission for each supplier and item. Items without one use SAP's price." />
     <div class="field" style="max-width:320px"><label for="q">Filter</label><input id="q" v-model="filter" placeholder="item, description or supplier"></div>
     <p v-if="!shown.length" class="muted">No approved prices yet.</p>
     <div v-else class="table-wrap">

@@ -19,8 +19,7 @@ const short = (v: string | null) => (v ? v.length > 140 ? v.slice(0, 140) + '…
 
 <template>
   <div>
-    <h1>Audit trail</h1>
-    <p class="small muted">Every change: who, when, what was there before and after, and why. Entries cannot be edited or deleted.</p>
+    <PageHeader title="Audit trail" icon="file" subtitle="Every change: who, when, what was there before and after, and why. Entries cannot be edited or deleted." />
     <div class="field" style="max-width:260px">
       <label for="act">Show</label>
       <select id="act" v-model="action" @change="load()"><option v-for="a in ACTIONS" :key="a" :value="a">{{ a || 'everything' }}</option></select>
