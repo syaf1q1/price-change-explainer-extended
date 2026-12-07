@@ -117,6 +117,8 @@ Without Docker: `npm ci`, `npm run build`, `npm start`. Health: `GET /api/health
 [docs/runbook.md](docs/runbook.md). Developers: [DEVELOPING.md](DEVELOPING.md). How it fits together:
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
+![Architecture and data flow](docs/architecture.png)
+
 ## Production requirements (PR-1 to PR-17)
 
 | ID | How it is met | Where |
