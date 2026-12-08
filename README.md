@@ -5,38 +5,6 @@ the item manager approves or rejects them, approved prices are exported for entr
 product re-costed with an AI answer that explains which items changed and why, every reason traced to its
 submission (supplier and date) or price-list row.
 
-## How it works
-
-```mermaid
-flowchart LR
-    L[Legacy SAP exports<br>and company Excel files] -->|read-only import| DB[(SQLite database)]
-    S[Supplier<br>submits a new price + reason] --> DB
-    DB --> M[Item manager<br>approves or rejects]
-    M -->|approved prices| X[CSV export for SAP<br>entered by the item manager]
-    M --> DB
-    DB --> P[Procurement<br>product re-costed]
-    P --> AI[AI groups the submitted reasons<br>into themes, then checked]
-    AI --> R[Answer with every reason<br>traced to its submission]
-```
-
-1. **First run:** the user pastes their own AI key (checked with **Test key**), selects the legacy export and Excel
-   folders or presses **Use sample data**, and creates the first administrator. There is no default password.
-2. **Import:** the legacy files are read, never changed, into the system's own SQLite database. The system never
-   connects to the SAP database.
-3. **Supplier submits:** a supplier signs in and enters the item, new price, currency, price per 1/100/1000,
-   effective date and a **required reason**. It is checked in the page and on the server, and a supplier can see
-   and change only its own items.
-4. **Item manager reviews:** each submission waits in the queue. Large changes are flagged. The item manager
-   approves it, or rejects it with a note to the supplier (for example when the reason is vague).
-5. **Back to SAP:** approved prices are exported as a CSV file for the item manager to enter into SAP. The legacy
-   system stays the master and is never written to.
-6. **Procurement asks why:** each product is re-costed with the approved prices and compared with SAP's cost today
-   and last year's BOM, item by item, in MYR.
-7. **AI explains:** the AI groups the submitted reasons into themes, and the answer is checked against the data.
-   Every reason is traced to its submission (supplier and date) or price-list row. Blank or vague reasons show as
-   *no reason recorded*, and if the AI is unavailable the program gives its own answer from the same numbers.
-8. **Kept safe:** every action is written to an audit log, data survives restarts, and backups can be restored.
-   
 Author: Mohamad Syafiq Syazwan Bin Mohamad Salim · Capstone 1, Scenario 2 · Licence: [MIT](LICENSE)
 
 ## Which scenario fits you?
@@ -50,7 +18,36 @@ go to [Price change explainer](https://github.com/syaf1q1/price-change-explainer
 https://github.com/user-attachments/assets/b2e10d60-cb8a-4b4e-9690-7fe4ab761ca0
 
 
-## The problem
+## Problem, solution and flow
+
+**The problem.** When a product costs more than last year, distributors ask procurement *why*. Today the answer
+means opening SAP's costed BOM, last year's BOM sheet and one Excel price list per item, and reading suppliers'
+e-mailed remarks, which are often blank, vague or contradicting. About 100 minutes per question, and nobody checks
+a supplier's reason when the price arrives.
+
+**The solution.** A new supplier price submission system. Suppliers type each new price **with a required reason**
+into a web page, the item manager approves or rejects it, approved prices go to SAP as an export file (the system
+never writes to SAP), and procurement gets each product re-costed with an AI answer that is checked against the data,
+every reason traced to its submission. One question takes about 20 seconds.
+
+![From a supplier's price to procurement's answer](docs/flow.png)
+
+| # | Step | What happens | Code that does it |
+| --- | --- | --- | --- |
+| 1 | First run | The user pastes their own AI key (**Test key** checks it), picks the legacy folders or **Use sample data**, and creates the first administrator; no default password exists | [setup.vue](app/pages/setup.vue), [server/api/setup/](server/api/setup/), [setup.ts](server/utils/setup.ts), [config.ts](server/utils/config.ts) |
+| 2 | Import the legacy files | SAP exports, price lists and old BOM sheets are read (never changed) into the system's own SQLite database | [server/legacy/](server/legacy/), [importjob.ts](server/utils/importjob.ts), [db.ts](server/utils/db.ts), [migrations.ts](server/database/migrations.ts) |
+| 3 | Supplier submits | The supplier signs in (hashed passwords, rate-limited login), sees only its own items, and enters price, currency, price per 1/100/1000, effective date and a required reason, checked in the page and on the server | [login.vue](app/pages/login.vue), [supplier/index.vue](app/pages/supplier/index.vue), [submissions.post.ts](server/api/supplier/submissions.post.ts), [schemas.ts](server/utils/schemas.ts), [auth.ts](server/utils/auth.ts), [workflow.ts](server/utils/workflow.ts) |
+| 4 | Item manager decides | Large changes, currency or unit changes and vague or instruction-like reasons are flagged; the item manager approves, or rejects with a note to the supplier | [manager/index.vue](app/pages/manager/index.vue), [decision.post.ts](server/api/manager/submissions/%5Bid%5D/decision.post.ts), [reasons.ts](server/utils/reasons.ts), [workflow.ts](server/utils/workflow.ts) |
+| 5 | Back to SAP | Approved prices are exported as a CSV file for the item manager to enter in SAP; SAP stays the master | [sap-export.post.ts](server/api/manager/sap-export.post.ts), [manager/prices.vue](app/pages/manager/prices.vue) |
+| 6 | Procurement re-costs | Each product is re-costed with the approved prices and compared with SAP's cost today (reproduced exactly) and last year's BOM, item by item, with exact money values | [products/[id].vue](app/pages/products/%5Bid%5D.vue), [costing.ts](server/utils/costing.ts), [compare.ts](server/utils/compare.ts), [money.ts](server/utils/money.ts), [reports.ts](server/utils/reports.ts) |
+| 7 | AI explains, then checked | Only the needed rows go to the AI, which groups the submitted reasons into themes; the answer is checked against the data, with a timeout, cost cap and the program's own answer as fallback | [explain.post.ts](server/api/products/%5Bid%5D/explain.post.ts), [explain.ts](server/utils/explain.ts), [llm.ts](server/utils/llm.ts), [prompts/explain-v1.md](prompts/explain-v1.md), [tests/unit/explain.test.ts](tests/unit/explain.test.ts) |
+| 8 | Kept safe | Every action goes to an audit log the application cannot change; backups can be made and restored | [audit.ts](server/utils/audit.ts), [backup.ts](server/utils/backup.ts), [audit.vue](app/pages/audit.vue) |
+
+The Windows installer is built from [installer/](installer/), the server deployment from
+[Dockerfile](Dockerfile) and [docker-compose.yml](docker-compose.yml); the full design is in
+[ARCHITECTURE.md](ARCHITECTURE.md).
+
+## The problem in detail
 
 Distributors ask "why did this product's price go up?". Today the answer means opening SAP's costed BOM, last
 year's BOM sheet and one Excel price list per item, and reading suppliers' e-mailed remarks, which are often blank,
