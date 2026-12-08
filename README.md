@@ -5,6 +5,38 @@ the item manager approves or rejects them, approved prices are exported for entr
 product re-costed with an AI answer that explains which items changed and why, every reason traced to its
 submission (supplier and date) or price-list row.
 
+## How it works
+
+```mermaid
+flowchart LR
+    L[Legacy SAP exports<br>and company Excel files] -->|read-only import| DB[(SQLite database)]
+    S[Supplier<br>submits a new price + reason] --> DB
+    DB --> M[Item manager<br>approves or rejects]
+    M -->|approved prices| X[CSV export for SAP<br>entered by the item manager]
+    M --> DB
+    DB --> P[Procurement<br>product re-costed]
+    P --> AI[AI groups the submitted reasons<br>into themes, then checked]
+    AI --> R[Answer with every reason<br>traced to its submission]
+```
+
+1. **First run:** the user pastes their own AI key (checked with **Test key**), selects the legacy export and Excel
+   folders or presses **Use sample data**, and creates the first administrator. There is no default password.
+2. **Import:** the legacy files are read, never changed, into the system's own SQLite database. The system never
+   connects to the SAP database.
+3. **Supplier submits:** a supplier signs in and enters the item, new price, currency, price per 1/100/1000,
+   effective date and a **required reason**. It is checked in the page and on the server, and a supplier can see
+   and change only its own items.
+4. **Item manager reviews:** each submission waits in the queue. Large changes are flagged. The item manager
+   approves it, or rejects it with a note to the supplier (for example when the reason is vague).
+5. **Back to SAP:** approved prices are exported as a CSV file for the item manager to enter into SAP. The legacy
+   system stays the master and is never written to.
+6. **Procurement asks why:** each product is re-costed with the approved prices and compared with SAP's cost today
+   and last year's BOM, item by item, in MYR.
+7. **AI explains:** the AI groups the submitted reasons into themes, and the answer is checked against the data.
+   Every reason is traced to its submission (supplier and date) or price-list row. Blank or vague reasons show as
+   *no reason recorded*, and if the AI is unavailable the program gives its own answer from the same numbers.
+8. **Kept safe:** every action is written to an audit log, data survives restarts, and backups can be restored.
+   
 Author: Mohamad Syafiq Syazwan Bin Mohamad Salim · Capstone 1, Scenario 2 · Licence: [MIT](LICENSE)
 
 ## Which scenario fits you?
